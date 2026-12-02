@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-docs/STORY.md gives each main character a want, a need, an arc and sample lines
+Each main character has its own file in docs/characters/ with a want, a need, an arc, a role-in-the-game section and sample lines, and docs/STORY.md indexes and links every one of those files

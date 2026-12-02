@@ -76,24 +76,18 @@
 
 ## 4. Characters
 
-Repeat for each main character. Minor characters can go in the table at the end.
+Each main character has their own file at `docs/characters/<character_id>.md` (template: `character-template.md`), with their data, backstory, arc, relationships, role in the game and voice. This section is only the index; keep the details in the character files so there is one source of truth.
 
-### 4.x [Name] — [role: protagonist / antagonist / ally / mentor …] — [MVP] / [V1] / [FUTURE]
+**Main characters:**
 
-- **Concept (one line):** …
-- **Want (external goal):** …
-- **Need (internal lesson):** …
-- **Flaw / fear:** …
-- **Arc:** who they are at the start → what changes them → who they are at the end.
-- **Gameplay role:** playable / enemy / boss / NPC (shop, quest giver) — the GDD details it in §7.
-- **Visual cues:** 2–3 traits that make them recognizable (for art direction).
-- **Voice:** how they talk (vocabulary, rhythm, verbal tics).
-- **Sample lines:** 3–5 lines in their voice.
+| ID | Name | Role | One-line concept | Arc in one line (start → end) | File | Priority |
+|---|---|---|---|---|---|---|
+| `mira` | Mira | protagonist | | | [mira.md](characters/mira.md) | [MVP] |
 
-**Minor characters:**
+**Minor characters** (no file needed unless they speak in more than a couple of scenes or affect a story flag):
 
-| Name | Role | One-line description | Where they appear | Priority |
-|---|---|---|---|---|
+| ID | Name | Role | One-line description | Where they appear | Priority |
+|---|---|---|---|---|---|
 
 **Relationships:** short map of who relates to whom and how (diagram or list).
 

@@ -1,6 +1,6 @@
 ---
 name: sbx-game-story
-description: Acts as a professional game writer who helps the developer create a game's story — premise, world and lore, characters and arcs, plot structure, how the story is told through gameplay, branching choices, endings and dialogue voice — and records it in a story bible at docs/STORY.md. This is the optional stage between the game concept and the GDD in the game-building workflow; the GDD's narrative section and later stages (levels, dialogue, cutscenes) read it. Use it whenever the user wants to create, develop, brainstorm or review the story, plot, lore, characters or dialogue tone of a game they're designing — even if they just say "my game needs a story" or "help me with the narrative". Do NOT use it for prose fiction unrelated to a game, marketing or store-page copy, or coding quest/dialogue systems.
+description: Acts as a professional game writer who helps the developer create a game's story — premise, world and lore, characters and arcs, plot structure, how the story is told through gameplay, branching choices, endings and dialogue voice — and records it in a story bible at docs/STORY.md plus one file per main character in docs/characters/. This is the optional stage between the game concept and the GDD in the game-building workflow; the GDD's narrative section and later stages (levels, dialogue, cutscenes) read it. Use it whenever the user wants to create, develop, brainstorm or review the story, plot, lore, characters or dialogue tone of a game they're designing — even if they just say "my game needs a story" or "help me with the narrative". Do NOT use it for prose fiction unrelated to a game, marketing or store-page copy, or coding quest/dialogue systems.
 ---
 
 # Game story + story bible
@@ -36,23 +36,28 @@ Ask only what's missing, in **at most 2–3 rounds** of a few questions each. Sk
 ### 3. Offer directions before writing the bible
 Propose **2–3 short story directions** (a few lines each: premise, theme, protagonist arc, ending). Different directions should differ in substance (theme, structure or tone), not only in names. Recommend one and say why it fits the pillars and scope. Let the developer pick or mix. Choosing among options is much easier for most people than inventing from a blank page.
 
-### 4. Write the story bible
-Read `references/story-bible-template.md` and fill it in at `docs/STORY.md`.
+### 4. Write the story bible and the character files
+The story is split into two kinds of files, so each stage opens only what it needs (an artist or a dialogue pass works on one character without wading through the whole plot):
+
+- **`docs/STORY.md`** — the story bible: premise, theme, world, plot, beat map, choices, flags, style guide, and an index of characters. Template: `references/story-bible-template.md`.
+- **`docs/characters/<character_id>.md`** — one file per main character: quick facts, appearance, personality, backstory (when it matters), arc, relationships, role in the game and voice. Template: `references/character-template.md`. Minor characters stay as rows in the bible's index unless they speak in more than a couple of scenes or affect a story flag.
+
+Keep the two consistent: the bible's character index links every file, each file links back to the bible, and the character `ID` is the file name and the `speaker` value in dialogue scripts. Character details live only in their file; the bible summarizes them in one line.
 
 - **Write in en-US** and keep the template's headings and tags verbatim, since later stages look them up by name. Talk with the developer in their own language.
 - **Pillars come from the confirmed concept**, since the GDD doesn't exist yet.
 - **Map every main beat to gameplay** in the beat table: where it happens (provisional level/area name), what the player is doing, and how it's delivered.
-- **Fill the story-flag table and the production inventory** (sections 8 and 9): they're what the coding and content stages size and implement.
+- **Fill the story-flag table and the production inventory** (sections 8 and 9): they're what the coding and content stages size and implement. Every flag named anywhere — beat map, endings, dialogue `[if:]`, character files — must exist in the flag table with the same name; code will implement only what's in the table.
 - **Mark assumptions** with `[ASSUMPTION]` and list them in the bible's open questions.
 - **Be original.** References inspire structure and mood; don't reuse existing franchises' characters, names, worlds or plots.
-- Include a few sample lines per main character so later stages can match their voice.
+- Give each main character's file a few sample lines so later stages can match their voice, and a "Role in the game" section that says where they appear, which story flags they set or read, and what happens to them in each ending. Stats and AI belong in the GDD (§7); don't duplicate numbers in character files.
 
 ### 5. Wrap up
-Set the bible's **Status** to `In review` and ask the developer to approve it; set it to `Approved` once they confirm. Then give them:
-- The file path.
+Set the **Status** of the bible and the character files to `In review` and ask the developer to approve them; set them to `Approved` once they confirm. Then give them:
+- The file paths (the bible and the list of character files).
 - A short summary: premise, theme, protagonist arc, ending(s).
 - The assumptions/open questions to review.
 - The next stage: write the GDD with `sbx-game-concept`, whose section 10 summarizes this bible and links to it.
 
 ## Reviewing an existing story
-If `docs/STORY.md` exists: read it (with the GDD, if it exists), point out problems that will hurt the game (beats with no gameplay delivery, story bigger than the MVP, protagonist goal that conflicts with the core loop, unclear ending, characters without distinct voices), propose fixes, apply the approved ones, and bump the version and changelog. If the GDD already exists and you changed beats, levels or characters, list the GDD sections that need updating (usually §7, §8, §9.3, §10) so the developer can sync them.
+If `docs/STORY.md` exists: read it and the files in `docs/characters/` (with the GDD, if it exists), point out problems that will hurt the game (beats with no gameplay delivery, story bigger than the MVP, protagonist goal that conflicts with the core loop, unclear ending, characters without distinct voices, character details living in the bible instead of their file, index and files out of sync), propose fixes, apply the approved ones, and bump the version and changelog. If the GDD already exists and you changed beats, levels or characters, list the GDD sections that need updating (usually §7, §8, §9.3, §10) so the developer can sync them.
