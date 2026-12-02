@@ -29,6 +29,9 @@ When the developer can't answer something, **propose** a concrete option instead
 ### 3. Propose pillars and core loop before the full document
 Show a short summary: 1–2 sentence pitch, 3 pillars, core loop (micro/core/meta) and the MVP list. Ask for confirmation. Fixing things here is cheap; fixing them after 20 written sections is expensive.
 
+### 3b. Story stage (only if the game needs a story)
+If the story matters to this game (characters, plot, lore, quests, endings), stop here and suggest the `sbx-game-story` stage before writing the GDD: levels, enemies, characters and tone in the GDD depend on it. After the story bible is approved, continue at step 4: read `docs/STORY.md` and keep the GDD consistent with it — adopt its provisional level/area names in §8, its characters in §7, and its story flags in §9.3. If the bible is still `In review`, warn the developer before writing the GDD. The bible owns narrative content; the GDD owns levels, entities and numbers. If the game has little or no story, skip this and write a one-line premise (or "Not applicable") in section 10.
+
 ### 4. Write the GDD
 Read `references/gdd-template.md` and fill it in at `docs/GDD.md` (or wherever the developer asks).
 

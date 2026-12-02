@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: branching-noir-with-concept
+expected_outcome: |
+  A complete en-US branching story bible for the noir courier game with 3 flag-driven endings mapped to the 3 MVP districts.

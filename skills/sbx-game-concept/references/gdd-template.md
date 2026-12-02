@@ -241,11 +241,15 @@ Role (shop, quest, dialogue), location.
 
 ### 9.3 Saving / persistence
 - What is saved, when (autosave/checkpoint/manual), where (local, cloud). File format and versioning: see section 14.
+- Story flags to persist: see the story-flag table in `docs/STORY.md` §8 (if a story bible exists).
 
 ---
 
 ## 10. Narrative
 
+> If `docs/STORY.md` (the story bible) exists, it is the source of truth for the story: summarize it here and link to it rather than duplicating it.
+
+- **Story bible:** `docs/STORY.md` or "none".
 - **Premise:** …
 - **Structure:** acts / main arcs.
 - **Story characters:** …

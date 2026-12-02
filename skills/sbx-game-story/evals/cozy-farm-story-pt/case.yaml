@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cozy-farm-story-pt
+expected_outcome: |
+  A complete en-US story bible for the cozy island farm, scoped to one season, with beats tied to farming.
