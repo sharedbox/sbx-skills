@@ -9,7 +9,7 @@
   "files": [
     "bin",
     "skills",
-    "!skills/*/evals"
+    "!skills/*/*/evals"
   ],
   "scripts": {
     "prepack": "node scripts/pack-dotfiles.js",

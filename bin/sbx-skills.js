@@ -45,16 +45,22 @@ ${c.bold('Exemplos')}
   npx sbx-skills remove -a cursor -p
 `;
 
+/** Lê `skills/<contexto>/<skill>/SKILL.md`. Ids de skill precisam ser únicos entre contextos. */
 function readSkills() {
-  return fs
-    .readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(SKILLS_DIR, d.name, 'SKILL.md')))
-    .map((d) => {
-      const md = fs.readFileSync(path.join(SKILLS_DIR, d.name, 'SKILL.md'), 'utf8');
+  const skills = [];
+  for (const ctx of fs.readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+    if (!ctx.isDirectory()) continue;
+    for (const d of fs.readdirSync(path.join(SKILLS_DIR, ctx.name), { withFileTypes: true })) {
+      const dir = path.join(SKILLS_DIR, ctx.name, d.name);
+      if (!d.isDirectory() || !fs.existsSync(path.join(dir, 'SKILL.md'))) continue;
+      if (skills.some((s) => s.id === d.name)) throw new Error(`Skill duplicada: ${d.name} (ids precisam ser únicos).`);
+      const md = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8');
       const fm = md.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
       const description = fm.match(/^description:\s*(.*)$/m)?.[1]?.trim() ?? '';
-      return { id: d.name, description };
-    });
+      skills.push({ id: d.name, context: ctx.name, dir, description });
+    }
+  }
+  return skills;
 }
 
 function short(text, n = 70) {
@@ -131,7 +137,7 @@ async function main() {
   const skills = readSkills();
   const skillIds = skills.map((s) => s.id);
   const agentIds = AGENTS.map((a) => a.id);
-  const catalog = resolveCatalog(skillIds);
+  const catalog = resolveCatalog(skills);
   const describe = (id) => short(skills.find((s) => s.id === id)?.description ?? '', 80);
 
   if (command === 'list') {
@@ -257,7 +263,7 @@ async function main() {
       } else {
         // Substitui por completo para não deixar arquivos obsoletos de versões anteriores.
         fs.rmSync(dest, { recursive: true, force: true });
-        copyDir(path.join(SKILLS_DIR, id), dest);
+        copyDir(skills.find((s) => s.id === id).dir, dest);
       }
       count++;
       console.log(`${c.green('✔')} ${removing ? 'removida' : 'instalada'} ${c.dim(display(dest))}`);

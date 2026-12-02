@@ -1,69 +1,49 @@
 /**
  * Catálogo de contextos de skills.
  *
- * Cada contexto agrupa skills de uma área. Ele pode:
- *  - ter `stacks`: o usuário escolhe quais stacks quer, e cada stack lista suas skills; ou
- *  - ter `skills` direto (ids exatos ou prefixos terminados em "*"): instala todas de uma vez.
+ * O contexto de uma skill é a pasta em que ela está: `skills/<contexto>/<skill>/SKILL.md`.
+ * Aqui ficam só o nome exibido de cada contexto e, quando houver, as stacks (o usuário escolhe
+ * quais quer; cada stack lista suas skills). Contextos sem stacks instalam todas as suas skills.
  *
- * Para adicionar uma skill: crie `skills/<id>/SKILL.md` e inclua o id (ou um prefixo) aqui.
- * Skills que não estiverem em nenhum contexto aparecem no contexto "Outras", para nunca sumirem do menu.
- * Contextos sem nenhuma skill existente ficam fora do menu até ganharem a primeira.
+ * Para adicionar uma skill: crie a pasta dela dentro do contexto. Se o contexto tem stacks,
+ * inclua o id na stack certa; skills de um contexto com stacks que não estejam em nenhuma stack
+ * aparecem numa stack "Outras" desse contexto, para nunca sumirem do menu.
+ * Pastas de contexto que não estão aqui aparecem com o próprio nome da pasta.
+ * Contextos sem nenhuma skill ficam fora do menu até ganharem a primeira.
  */
 export const CONTEXTS = [
   {
     id: 'software',
     name: 'Desenvolvimento de software',
     stacks: [
-      {
-        id: 'nestjs',
-        name: 'NestJS (backend)',
-        skills: ['sbx-nestjs-clean-arch', 'sbx-nestjs-secure-scaffold'],
-      },
-      {
-        id: 'web-ui',
-        name: 'Front-end / UI (HTML, React Native, Next.js)',
-        skills: ['sbx-web-designer'],
-      },
+      { id: 'nestjs', name: 'NestJS (backend)', skills: ['sbx-nestjs-clean-arch', 'sbx-nestjs-secure-scaffold'] },
+      { id: 'web-ui', name: 'Front-end / UI (HTML, React Native, Next.js)', skills: ['sbx-web-designer'] },
     ],
   },
-  {
-    id: 'games',
-    name: 'Desenvolvimento de jogos',
-    skills: ['sbx-game-*'],
-  },
-  {
-    id: 'product',
-    name: 'Desenvolvimento de produtos',
-    stacks: [],
-  },
+  { id: 'games', name: 'Desenvolvimento de jogos' },
+  { id: 'product', name: 'Desenvolvimento de produtos' },
 ];
 
-const matches = (pattern, id) => (pattern.endsWith('*') ? id.startsWith(pattern.slice(0, -1)) : pattern === id);
-const pick = (patterns, ids) => ids.filter((id) => patterns.some((p) => matches(p, id)));
-
 /**
- * Resolve o catálogo contra as skills que existem em disco.
- * Devolve só contextos/stacks com pelo menos uma skill, mais "Outras" para as não catalogadas.
+ * Monta o menu a partir das skills em disco ([{ id, context }]).
+ * Devolve só contextos (e stacks) com pelo menos uma skill.
  */
-export function resolveCatalog(skillIds) {
-  const used = new Set();
-  const contexts = [];
-  for (const ctx of CONTEXTS) {
-    if (ctx.stacks) {
-      const stacks = ctx.stacks
-        .map((s) => ({ id: s.id, name: s.name, skills: pick(s.skills, skillIds) }))
-        .filter((s) => s.skills.length);
-      stacks.forEach((s) => s.skills.forEach((id) => used.add(id)));
-      if (stacks.length) contexts.push({ id: ctx.id, name: ctx.name, stacks });
-    } else {
-      const skills = pick(ctx.skills, skillIds);
-      skills.forEach((id) => used.add(id));
-      if (skills.length) contexts.push({ id: ctx.id, name: ctx.name, skills });
-    }
-  }
-  const rest = skillIds.filter((id) => !used.has(id));
-  if (rest.length) contexts.push({ id: 'other', name: 'Outras', skills: rest });
-  return contexts;
+export function resolveCatalog(skills) {
+  const folders = [...new Set(skills.map((s) => s.context))];
+  const known = CONTEXTS.map((x) => x.id);
+  const order = [...known.filter((id) => folders.includes(id)), ...folders.filter((id) => !known.includes(id)).sort()];
+
+  return order.map((id) => {
+    const def = CONTEXTS.find((x) => x.id === id) ?? { id, name: id };
+    const ids = skills.filter((s) => s.context === id).map((s) => s.id);
+    if (!def.stacks) return { id, name: def.name, skills: ids };
+    const stacks = def.stacks
+      .map((st) => ({ id: st.id, name: st.name, skills: st.skills.filter((s) => ids.includes(s)) }))
+      .filter((st) => st.skills.length);
+    const rest = ids.filter((s) => !stacks.some((st) => st.skills.includes(s)));
+    if (rest.length) stacks.push({ id: `${id}-other`, name: 'Outras', skills: rest });
+    return { id, name: def.name, stacks };
+  });
 }
 
 /** Todas as skills de um contexto (somando as stacks, se houver). */
