@@ -8,7 +8,8 @@
   },
   "files": [
     "bin",
-    "skills"
+    "skills",
+    "!skills/*/evals"
   ],
   "scripts": {
     "prepack": "node scripts/pack-dotfiles.js",
@@ -24,7 +25,9 @@
     "codex",
     "gemini-cli",
     "skills",
-    "nestjs"
+    "nestjs",
+    "game-development",
+    "gdd"
   ],
   "repository": {
     "type": "git",

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AGENTS } from './agents.js';
+import { CONTEXTS, resolveCatalog, contextSkills } from './catalog.js';
 import { colors as c, multiselect, select, confirm } from './prompt.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,7 +13,8 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 
 // O npm descarta arquivos ".gitignore" ao empacotar; o prepack os renomeia e aqui revertemos.
 const PACKED_RENAMES = { '.gitignore.sbx-pack': '.gitignore' };
-const SKIP = new Set(['.DS_Store', 'node_modules', '__pycache__']);
+// evals/ são testes das skills (para quem desenvolve as skills), não vão para o agente do usuário.
+const SKIP = new Set(['.DS_Store', 'node_modules', '__pycache__', 'evals']);
 
 const HELP = `
 ${c.bold('sbx-skills')} v${PKG.version} — instala as skills SBX nos agentes de IA escolhidos.
@@ -24,7 +26,9 @@ ${c.bold('Uso')}
 
 ${c.bold('Opções')}
   -a, --agents <ids>   agentes separados por vírgula (ou "all")
-  -s, --skills <ids>   skills separadas por vírgula (padrão: todas)
+  -c, --contexts <ids> contextos: software, games, product… (ou "all")
+      --stacks <ids>   stacks dos contextos que têm stacks (ou "all"; padrão: todas)
+  -s, --skills <ids>   skills exatas, separadas por vírgula (ignora contextos/stacks)
   -g, --global         instala no diretório do usuário (~)
   -p, --project        instala no projeto atual (padrão)
   -y, --yes            não pergunta nada; usa padrões para o que faltar
@@ -35,6 +39,8 @@ ${c.bold('Opções')}
 ${c.bold('Exemplos')}
   npx sbx-skills
   npx sbx-skills -a claude,codex -g
+  npx sbx-skills -a claude -c games -y
+  npx sbx-skills -a claude -c software --stacks nestjs -y
   npx sbx-skills -a all -s sbx-nestjs-clean-arch -y
   npx sbx-skills remove -a cursor -p
 `;
@@ -101,6 +107,8 @@ async function main() {
     allowPositionals: true,
     options: {
       agents: { type: 'string', short: 'a' },
+      contexts: { type: 'string', short: 'c' },
+      stacks: { type: 'string' },
       skills: { type: 'string', short: 's' },
       global: { type: 'boolean', short: 'g' },
       project: { type: 'boolean', short: 'p' },
@@ -123,10 +131,21 @@ async function main() {
   const skills = readSkills();
   const skillIds = skills.map((s) => s.id);
   const agentIds = AGENTS.map((a) => a.id);
+  const catalog = resolveCatalog(skillIds);
+  const describe = (id) => short(skills.find((s) => s.id === id)?.description ?? '', 80);
 
   if (command === 'list') {
-    console.log(`\n${c.bold('Skills')}`);
-    for (const s of skills) console.log(`  ${c.cyan(s.id)}  ${c.dim(short(s.description, 90))}`);
+    for (const ctx of catalog) {
+      console.log(`\n${c.bold(ctx.name)} ${c.dim(`(-c ${ctx.id})`)}`);
+      if (ctx.stacks) {
+        for (const st of ctx.stacks) {
+          console.log(`  ${c.yellow(st.name)} ${c.dim(`(--stacks ${st.id})`)}`);
+          for (const id of st.skills) console.log(`    ${c.cyan(id)}  ${c.dim(describe(id))}`);
+        }
+      } else {
+        for (const id of ctx.skills) console.log(`  ${c.cyan(id)}  ${c.dim(describe(id))}`);
+      }
+    }
     console.log(`\n${c.bold('Agentes')}`);
     for (const a of AGENTS) {
       console.log(`  ${c.cyan(a.id.padEnd(12))} ${a.name.padEnd(20)} ${c.dim(`${a.project}  |  ${display(a.global)}`)}`);
@@ -153,15 +172,51 @@ async function main() {
     );
   }
 
-  // 2. Skills
+  // 2. Skills: por contexto → stacks, ou direto com --skills
   let chosenSkills = parseList(opts.skills, skillIds, 'Skill');
   if (!chosenSkills) {
-    chosenSkills = interactive
-      ? await multiselect(
-          removing ? 'Quais skills remover?' : 'Quais skills instalar?',
-          skills.map((s) => ({ value: s.id, label: s.id, hint: short(s.description, 60), selected: true })),
-        )
-      : skillIds;
+    const ctxIds = catalog.map((x) => x.id);
+    const empty = CONTEXTS.filter((x) => !ctxIds.includes(x.id) && opts.contexts?.split(',').map((v) => v.trim()).includes(x.id));
+    if (empty.length) throw new Error(`O contexto ${empty.map((x) => `"${x.name}"`).join(', ')} ainda não tem skills (em breve).`);
+    let chosenCtx = parseList(opts.contexts, ctxIds, 'Contexto');
+    if (!chosenCtx) {
+      chosenCtx = interactive
+        ? await multiselect(
+            removing ? 'De quais contextos remover skills?' : 'Qual o contexto do seu trabalho?',
+            catalog.map((x) => ({
+              value: x.id,
+              label: x.name,
+              hint: x.stacks ? `(${x.stacks.length} stack(s))` : `(${x.skills.length} skill(s))`,
+            })),
+          )
+        : ctxIds;
+    }
+
+    const withStacks = catalog.filter((x) => chosenCtx.includes(x.id) && x.stacks);
+    const allStackIds = withStacks.flatMap((x) => x.stacks.map((st) => st.id));
+    let chosenStacks = parseList(opts.stacks, allStackIds, 'Stack');
+    if (!chosenStacks) {
+      chosenStacks = [];
+      for (const ctx of withStacks) {
+        chosenStacks.push(
+          ...(interactive
+            ? await multiselect(
+                `${ctx.name}: quais stacks?`,
+                ctx.stacks.map((st) => ({ value: st.id, label: st.name, hint: c.dim(st.skills.join(', ')) })),
+              )
+            : ctx.stacks.map((st) => st.id)),
+        );
+      }
+    }
+
+    chosenSkills = [
+      ...new Set(
+        catalog
+          .filter((x) => chosenCtx.includes(x.id))
+          .flatMap((x) => (x.stacks ? x.stacks.filter((st) => chosenStacks.includes(st.id)).flatMap((st) => st.skills) : contextSkills(x))),
+      ),
+    ];
+    if (!chosenSkills.length) throw new Error('Nenhuma skill corresponde aos contextos/stacks escolhidos.');
   }
 
   // 3. Escopo

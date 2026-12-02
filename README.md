@@ -3,8 +3,10 @@
 Skills SBX para agentes de IA, com instalador interativo via `npx`.
 
 ```bash
-npx sbx-skills                 # menu: escolha agentes, skills e escopo (projeto/global)
+npx sbx-skills                 # menu: agentes → contexto → stacks → escopo (projeto/global)
 npx sbx-skills -a claude,codex -g -y
+npx sbx-skills -a claude -c games -y                    # todas as skills de jogos
+npx sbx-skills -a claude -c software --stacks nestjs -y # só a stack NestJS
 npx sbx-skills list            # skills e agentes suportados
 npx sbx-skills remove          # desinstala
 ```
@@ -22,6 +24,14 @@ Publicação: `npm publish` (o `prepack` preserva o `.gitignore` do template do 
 | OpenCode | `.opencode/skills` | `~/.config/opencode/skills` |
 | Windsurf | `.windsurf/skills` | `~/.codeium/windsurf/skills` |
 
-Para adicionar um agente, edite [bin/agents.js](bin/agents.js). Para adicionar uma skill, crie `skills/<nome>/SKILL.md` — o instalador a detecta sozinho.
+## Contextos
 
-Opções: `-a/--agents`, `-s/--skills`, `-g/--global`, `-p/--project`, `-y/--yes`, `--dry-run`, `-h/--help`.
+| Contexto | `-c` | Como instala |
+|---|---|---|
+| Desenvolvimento de software | `software` | o usuário escolhe as stacks (`--stacks nestjs,web-ui`) |
+| Desenvolvimento de jogos | `games` | todas as `sbx-game-*` |
+| Desenvolvimento de produtos | `product` | em breve |
+
+Para adicionar um agente, edite [bin/agents.js](bin/agents.js). Para adicionar uma skill, crie `skills/<nome>/SKILL.md` e inclua-a em um contexto/stack em [bin/catalog.js](bin/catalog.js) (skills `sbx-game-*` entram no contexto de jogos automaticamente; skills fora do catálogo aparecem em "Outras"). As pastas `evals/` das skills não são publicadas nem instaladas.
+
+Opções: `-a/--agents`, `-c/--contexts`, `--stacks`, `-s/--skills`, `-g/--global`, `-p/--project`, `-y/--yes`, `--dry-run`, `-h/--help`.
