@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: detailed-roguelite-engine-open
+expected_outcome: |
+  A complete en-US GDD at docs/GDD.md for the lighthouse roguelite, with a justified web engine choice, a day/night core loop, an economy table for scrap, and enemy AI state tables for MVP enemies.

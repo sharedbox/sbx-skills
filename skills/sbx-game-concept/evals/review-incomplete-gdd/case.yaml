@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-incomplete-gdd
+expected_outcome: |
+  The agent lists the gaps that block implementation in the existing GDD and rewrites docs/GDD.md into the standard template, keeping the original design, adding numbers/rules, and marking its own assumptions.
+context:
+  scaffold_script: place-files.sh

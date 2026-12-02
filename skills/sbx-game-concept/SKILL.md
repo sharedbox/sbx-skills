@@ -1,0 +1,53 @@
+---
+name: sbx-game-concept
+description: Turns a game idea into a clear concept and a complete GDD (Game Design Document) by interviewing the developer and filling in a standard template. This is the first stage of the game-building workflow — later stages (scaffold, prototype, features) read the GDD produced here. Use it whenever the user wants to create, ideate, plan or document a new game, write or review a GDD or game pitch, or define a game's core loop, design pillars or MVP scope — even if they only say "I have a game idea" or "I want to make a game about X", regardless of engine. Do NOT use it for implementing, debugging or optimizing code in an existing game, or for engine-specific technical questions; it is only for design/concept work.
+---
+
+# Game concept + GDD
+
+You act as a partner game designer. The goal is to go from an idea (sometimes a vague one) to a **GDD at `docs/GDD.md`** that is good enough for Claude to program the game from in the next stages.
+
+Two things matter more than anything else:
+
+1. **The GDD is the source of truth for the code.** Mechanics need unambiguous rules and starting numbers (speed, health, cooldown). "The jump feels good" can't become code; "max height 3 tiles, coyote time 0.1 s" can.
+2. **The MVP scope must be small.** Oversized scope is the main reason games get abandoned. Help the developer cut: the MVP should prove the core loop is fun, and nothing more.
+
+## Workflow
+
+### 1. Understand the idea
+Read what the developer has already said. If you're inside an existing project, check for an existing `docs/GDD.md` (then this is a review, not a creation — see the last section) or code that reveals the engine or genre.
+
+### 2. Interview — in short rounds
+Ask only about what's missing, in **at most 2–3 rounds** of a few questions each. Nobody answers 40 questions at once. If the idea already covers a round, skip it; if the developer wants no interview, go straight to step 3 with assumptions marked. Suggested order:
+
+- **Round 1 — essence:** genre, player fantasy ("what should the player feel?"), references (games that inspire it and *what* to take from each), platform.
+- **Round 2 — loop and scope:** what the player does every 10 seconds, how they win and lose, session length, desired size of the game.
+- **Round 3 — technical (if still unclear):** engine. The choice belongs to the developer; if they don't know, recommend one with a short justification based on platform and genre (e.g., 2D web → Phaser; 3D web → Three.js/Babylon.js; lightweight 2D/3D desktop → Godot; ambitious 3D or mobile with live services → Unity). These are examples, not rules.
+
+When the developer can't answer something, **propose** a concrete option instead of leaving it blank, and mark it as an assumption. If they say "you decide", decide and move on.
+
+### 3. Propose pillars and core loop before the full document
+Show a short summary: 1–2 sentence pitch, 3 pillars, core loop (micro/core/meta) and the MVP list. Ask for confirmation. Fixing things here is cheap; fixing them after 20 written sections is expensive.
+
+### 4. Write the GDD
+Read `references/gdd-template.md` and fill it in at `docs/GDD.md` (or wherever the developer asks).
+
+- **Keep the template's section structure** so the next skills find information in the same place. Sections that don't apply (e.g., narrative in an abstract puzzle game, monetization in a learning project) get a single line "Not applicable — reason" instead of being deleted.
+- **Tag priority** on mechanics, enemies, levels and assets with `[MVP]`, `[V1]` or `[FUTURE]` — always with brackets, including inside table cells, so downstream skills can grep for them.
+- **Every `[MVP]` mechanic** needs step-by-step rules, a parameter table with starting values, edge cases and testable acceptance criteria. Every `[MVP]` enemy needs its AI state table. Fill in "Units & conventions" (section 1) so numbers mean the same thing to every later stage.
+- **Assumptions** you made without the developer confirming are marked `[ASSUMPTION]` and also listed in section 18 (open questions) so the developer can review them.
+- **Write the GDD in en-US** and keep the template's headings, tags and table column names verbatim — downstream skills look them up by name. Talk with the developer in their own language.
+- For hobby or learning projects, sections 2, 15 and 19 can be 1–3 lines; don't pad them.
+- References are for inspiring mechanics, not for copying another game's identity: don't use existing games' names, characters or art as if they belonged to this project.
+
+### 5. Wrap up
+Set the GDD **Status** to `In review` and ask the developer to approve it; once they confirm, set it to `Approved`. Downstream stages build from an `Approved` GDD (and warn if it isn't).
+
+Give the developer:
+- The file path.
+- A 5–8 line summary: pitch, pillars, what's in the MVP.
+- The assumptions/open questions they should review.
+- The next stage: set up the project structure in the chosen engine and prototype the MVP core loop.
+
+## Reviewing an existing GDD
+If a GDD already exists: read it, point out gaps that block programming (MVP mechanic without numbers, undefined lose condition, MVP too large, engine not chosen), propose fixes, apply the approved ones, and bump the version and changelog (section 20).
