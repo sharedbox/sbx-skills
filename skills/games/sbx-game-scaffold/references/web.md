@@ -35,4 +35,4 @@ tests/
 
 ## Verify
 
-`npm install && npm run typecheck && npm test && npm run build`. For a runtime check, start `npm run dev -- --port 5173 --strictPort` in the background and confirm the server responds (`curl -s localhost:5173`), then stop it. If a browser tool is available, open the page and confirm the boot → menu transition renders without console errors.
+`npm install && npm run typecheck && npm test && npm run build`. For a runtime check, start `npm run dev -- --port 5173 --strictPort` in the background and confirm the server responds (`curl -s localhost:5173`), then stop it. Then check it actually renders: if a browser tool is available, open the page; otherwise, if Chrome/Chromium is installed, run `npx vite preview --port 4317 --strictPort` in the background and take a headless screenshot with console logging (`chrome --headless=new --enable-logging=stderr --v=0 --virtual-time-budget=6000 --window-size=<w>,<h> --screenshot=shot.png http://localhost:4317/`). Look at the screenshot (it should show the menu) and at `CONSOLE` lines for uncaught errors; ignore GPU/display noise. Stop the server afterwards.

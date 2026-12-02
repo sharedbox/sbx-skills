@@ -14,6 +14,38 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 // O npm descarta arquivos ".gitignore" ao empacotar; o prepack os renomeia e aqui revertemos.
 const PACKED_RENAMES = { '.gitignore.sbx-pack': '.gitignore' };
 // evals/ são testes das skills (para quem desenvolve as skills), não vão para o agente do usuário.
+const LANGS = [
+  { value: 'en-US', label: 'English (en-US)' },
+  { value: 'pt-BR', label: 'Português (pt-BR)' },
+  { value: 'es', label: 'Español (es)' },
+];
+const LANG_START = '<!-- sbx:language -->';
+const LANG_END = '<!-- /sbx:language -->';
+
+/** Bloco anexado ao SKILL.md instalado com as preferências de idioma do usuário. */
+function languageBlock(docLang, chatLang) {
+  const chat = chatLang === 'auto' ? 'reply in the language the user writes in' : `reply in ${chatLang}`;
+  return [
+    LANG_START,
+    '## Language preferences',
+    '',
+    'Set by the sbx-skills installer; these override any language default stated above.',
+    '',
+    `- **Documents and generated files:** write in ${docLang}. In any language, keep machine-read tokens unchanged: section numbers, tags such as [MVP], [V1], [FUTURE] and [ASSUMPTION], IDs, file names, flag names, config keys and code identifiers.`,
+    `- **Conversation with the user:** ${chat}.`,
+    LANG_END,
+    '',
+  ].join('\n');
+}
+
+function applyLanguage(skillDir, docLang, chatLang) {
+  const file = path.join(skillDir, 'SKILL.md');
+  let md = fs.readFileSync(file, 'utf8');
+  const i = md.indexOf(LANG_START);
+  if (i !== -1) md = md.slice(0, i) + md.slice(md.indexOf(LANG_END) + LANG_END.length).replace(/^\n/, '');
+  fs.writeFileSync(file, `${md.trimEnd()}\n\n${languageBlock(docLang, chatLang)}`);
+}
+
 const SKIP = new Set(['.DS_Store', 'node_modules', '__pycache__', 'evals']);
 
 const HELP = `
@@ -29,6 +61,8 @@ ${c.bold('Opções')}
   -c, --contexts <ids> contextos: software, games, product… (ou "all")
       --stacks <ids>   stacks dos contextos que têm stacks (ou "all"; padrão: todas)
   -s, --skills <ids>   skills exatas, separadas por vírgula (ignora contextos/stacks)
+      --doc-lang <tag> idioma dos documentos gerados (ex.: en-US, pt-BR, es; padrão: en-US)
+      --chat-lang <tag> idioma da conversa (padrão: auto = o idioma em que o usuário escreve)
   -g, --global         instala no diretório do usuário (~)
   -p, --project        instala no projeto atual (padrão)
   -y, --yes            não pergunta nada; usa padrões para o que faltar
@@ -40,6 +74,7 @@ ${c.bold('Exemplos')}
   npx sbx-skills
   npx sbx-skills -a claude,codex -g
   npx sbx-skills -a claude -c games -y
+  npx sbx-skills -a claude -c games --doc-lang pt-BR --chat-lang pt-BR -y
   npx sbx-skills -a claude -c software --stacks nestjs -y
   npx sbx-skills -a all -s sbx-nestjs-clean-arch -y
   npx sbx-skills remove -a cursor -p
@@ -115,6 +150,8 @@ async function main() {
       agents: { type: 'string', short: 'a' },
       contexts: { type: 'string', short: 'c' },
       stacks: { type: 'string' },
+      'doc-lang': { type: 'string' },
+      'chat-lang': { type: 'string' },
       skills: { type: 'string', short: 's' },
       global: { type: 'boolean', short: 'g' },
       project: { type: 'boolean', short: 'p' },
@@ -236,9 +273,27 @@ async function main() {
       : 'project';
   }
 
-  // 4. Plano
+  // 4. Idiomas (só na instalação)
+  let docLang = opts['doc-lang'];
+  let chatLang = opts['chat-lang'];
+  if (!removing) {
+    if (!docLang) {
+      docLang = interactive ? await select('Idioma dos documentos gerados (GDD, história, guias)?', LANGS) : 'en-US';
+    }
+    if (!chatLang) {
+      chatLang = interactive
+        ? await select('Idioma das conversas com o agente?', [
+            { value: 'auto', label: 'O mesmo em que eu escrever', hint: '(automático)' },
+            ...LANGS,
+          ])
+        : 'auto';
+    }
+  }
+
+  // 5. Plano
   const plan = targets(chosenAgents, scope);
   console.log(`\n${c.bold(removing ? 'Será removido:' : 'Será instalado:')}`);
+  if (!removing) console.log(c.dim(`  idioma dos documentos: ${docLang} · conversa: ${chatLang === 'auto' ? 'automático' : chatLang}`));
   for (const { dir, names } of plan) {
     console.log(`  ${c.cyan(display(dir))} ${c.dim(`(${names.join(', ')})`)}`);
     for (const id of chosenSkills) {
@@ -252,7 +307,7 @@ async function main() {
   if (opts['dry-run']) return console.log(c.dim('--dry-run: nada foi alterado.'));
   if (interactive && !(await confirm('Continuar?'))) return console.log(c.dim('Cancelado.'));
 
-  // 5. Execução
+  // 6. Execução
   let count = 0;
   for (const { dir } of plan) {
     for (const id of chosenSkills) {
@@ -264,6 +319,7 @@ async function main() {
         // Substitui por completo para não deixar arquivos obsoletos de versões anteriores.
         fs.rmSync(dest, { recursive: true, force: true });
         copyDir(skills.find((s) => s.id === id).dir, dest);
+        applyLanguage(dest, docLang, chatLang);
       }
       count++;
       console.log(`${c.green('✔')} ${removing ? 'removida' : 'instalada'} ${c.dim(display(dest))}`);

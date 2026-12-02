@@ -39,7 +39,7 @@ Read `references/gdd-template.md` and fill it in at `docs/GDD.md` (or wherever t
 - **Tag priority** on mechanics, enemies, levels and assets with `[MVP]`, `[V1]` or `[FUTURE]` — always with brackets, including inside table cells, so downstream skills can grep for them.
 - **Every `[MVP]` mechanic** needs step-by-step rules, a parameter table with starting values, edge cases and testable acceptance criteria. Every `[MVP]` enemy needs its AI state table. Fill in "Units & conventions" (section 1) so numbers mean the same thing to every later stage.
 - **Assumptions** you made without the developer confirming are marked `[ASSUMPTION]` and also listed in section 18 (open questions) so the developer can review them.
-- **Write the GDD in en-US** and keep the template's headings, tags and table column names verbatim — downstream skills look them up by name. Talk with the developer in their own language.
+- **Language:** write the GDD in the documents language from the "Language preferences" section below (en-US if there is none). Headings and prose may be translated, but section numbers, tags (`[MVP]`, `[V1]`, `[FUTURE]`, `[ASSUMPTION]`), Action IDs and parameter names stay exactly as in the template — downstream skills find information by them. Talk with the developer in the conversation language (by default, the language they write in).
 - For hobby or learning projects, sections 2, 15 and 19 can be 1–3 lines; don't pad them.
 - References are for inspiring mechanics, not for copying another game's identity: don't use existing games' names, characters or art as if they belonged to this project.
 

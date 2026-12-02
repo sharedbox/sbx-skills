@@ -44,7 +44,7 @@ The story is split into two kinds of files, so each stage opens only what it nee
 
 Keep the two consistent: the bible's character index links every file, each file links back to the bible, and the character `ID` is the file name and the `speaker` value in dialogue scripts. Character details live only in their file; the bible summarizes them in one line.
 
-- **Write in en-US** and keep the template's headings and tags verbatim, since later stages look them up by name. Talk with the developer in their own language.
+- **Language:** write the bible and character files in the documents language from the "Language preferences" section below (en-US if there is none). Headings and prose may be translated, but section numbers, tags, character IDs, `scene_id`s and flag names stay exactly as defined — later stages find information by them. Talk with the developer in the conversation language (by default, the language they write in).
 - **Pillars come from the confirmed concept**, since the GDD doesn't exist yet.
 - **Map every main beat to gameplay** in the beat table: where it happens (provisional level/area name), what the player is doing, and how it's delivered.
 - **Fill the story-flag table and the production inventory** (sections 8 and 9): they're what the coding and content stages size and implement. Every flag named anywhere — beat map, endings, dialogue `[if:]`, character files — must exist in the flag table with the same name; code will implement only what's in the table.
