@@ -166,10 +166,10 @@ Tick what the game uses and how much:
 
 ```
 [scene_id: lvl1_intro]
-[speaker: Mira] [emotion: worried]
+[speaker: mira] [emotion: worried]
 The lamp's been dark for three nights.
 [if: saved_villager]
-[speaker: Mira] [emotion: grateful]
+[speaker: mira] [emotion: grateful]
 And thank you for getting Tomas out of that fire.
 [end_if]
 [choice]
