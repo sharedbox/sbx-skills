@@ -90,4 +90,4 @@ Tell the developer:
 - Features done (with IDs), what each adds and how to try it (keys, debug actions).
 - Per feature: acceptance criteria tested / driven / needs a human; anything not done.
 - GDD, STORY and config changes (versions, assumptions, new open questions, numbers tuned).
-- What's next: remaining features in `docs/FEATURES.md`, a playtest if a milestone was reached, and — when all `[V1]` items are `done` — polish and QA.
+- What's next: remaining features in `docs/FEATURES.md`, a playtest if a milestone was reached, and — when all `[V1]` items are `done` — final assets (`sbx-game-assets`), then polish and QA. Store-page work (`sbx-game-store`) can start in parallel once the game has real screenshots.
