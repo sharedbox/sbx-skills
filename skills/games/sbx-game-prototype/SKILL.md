@@ -30,6 +30,7 @@ Two things pull against each other and both matter:
 Split the MVP into **vertical slices**, each one playable on its own and adding to the last:
 
 1. **Smallest loop that can be won or lost**: the player's core verb, one obstacle/enemy, the lose condition, the win/end condition, minimal HUD. This alone often tells you whether the idea works.
+   - **Riskiest assumption first.** Before planning, name the one thing most likely to make the game not work (from GDD §18 risks, or your own read: "aiming while moving feels good", "the day shop gives real choices", "the physics puzzle is solvable but not trivial"). Make sure slice 1 — or slice 2 at the latest — puts it in the player's hands, even if an easier part of the MVP would be quicker to build. Write it at the top of `docs/PROTOTYPE.md` and in `docs/PLAYTEST.md` as the first question to answer.
 2. **One slice per remaining `[MVP]` mechanic/system**, in the order that makes the loop richer soonest (usually: core verbs → threats → reward/economy → progression → meta).
 3. **Content to the MVP amount** (levels/waves/items from §8/§17).
 
