@@ -1,0 +1,44 @@
+As etapas de criação de um jogo
+1. Conceito (ideação)
+
+O que é: definir a ideia central em poucas frases.
+Saída: um pitch de uma página com gênero, público, plataforma e o "gancho" (o que torna o jogo interessante).
+Pergunta-chave: "Por que alguém jogaria isso?"
+2. Game Design (GDD)
+
+O que é: descrever como o jogo funciona.
+Core loop: a ação que o jogador repete, por exemplo explorar → lutar → coletar → melhorar.
+Mecânicas, regras, condições de vitória e derrota, progressão e economia (moedas, XP, dificuldade).
+Saída: o GDD (Game Design Document).
+3. Pré-produção
+
+O que é: decisões técnicas e de escopo.
+Escolha da engine: Godot, Unity, Phaser, Pygame etc.
+Arquitetura do código: cenas, entidades, sistemas, estado.
+Escopo do MVP: o mínimo jogável.
+Saída: um plano técnico e um backlog.
+4. Protótipo
+
+O que é: uma versão feia, com quadrados no lugar da arte, só para testar se o core loop é divertido.
+Por que importa: é a etapa mais importante e a mais pulada. Se não é divertido aqui, arte nenhuma salva.
+5. Produção
+
+O que é: construir o jogo de verdade, em vários sistemas:
+Gameplay: movimento, física, colisão, IA dos inimigos.
+Fases / level design.
+UI/HUD e menus.
+Arte e animação (sprites ou modelos).
+Áudio: música e efeitos.
+Save/load e configurações.
+6. Testes e balanceamento (QA)
+
+O que é: corrigir bugs, ajustar a curva de dificuldade, fazer playtests com outras pessoas e medir desempenho (FPS).
+7. Polimento ("juice")
+
+O que é: detalhes que dão sensação boa: tremor de tela, partículas, feedback sonoro, transições, tutorial.
+8. Build e lançamento
+
+O que é: exportar para as plataformas (web, desktop, mobile), montar a página da loja (itch.io, Steam), screenshots e trailer.
+9. Pós-lançamento
+
+O que é: patches, feedback dos jogadores, atualizações e análise de métricas.
