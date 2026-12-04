@@ -65,7 +65,7 @@ After each slice and at the end:
   `node <this skill's dir>/scripts/web_playtest.mjs <url> <steps.json> <out-dir>` with steps like `[{"press":"Enter"},{"wait":1000},{"shot":"01-gameplay"},{"down":"d"},{"wait":500},{"up":"d"},{"shot":"02-moved"}]`. Put the output in a gitignored folder such as `.playtest/`. Look at every screenshot and read the report:
   - Exit 0 = no page errors; 1 = the page threw, logged `console.error`, failed to load a resource, or a step failed (the report says which); 2 = the harness couldn't run (no Chrome, bad steps) — not a game bug.
   - Hold keys ~150 ms (the default) — instant taps can be shorter than a frame and get missed. Some games only receive keys after a click on the canvas.
-  - Click/move coordinates are viewport pixels of a 1280×720 window, not canvas pixels when the canvas is scaled.
+  - Click/move coordinates are viewport pixels of a 1280×720 window, not canvas pixels when the canvas is scaled. Set `PLAYTEST_SIZE=1920x1080` (env var) for another window size.
   - Exposing the game object on `window` in dev builds (e.g., `window.__game`) lets `eval`/`waitFor` steps read state — far more reliable than judging screenshots alone. `eval` values must be JSON-serializable (return names and numbers, not scene objects).
 - For other engines, run headless where the engine allows (see `CLAUDE.md`), and rely more on logic tests plus a debug mode that can auto-play or script inputs.
 - **Be honest about what wasn't verified.** Feel, difficulty and fun can't be verified by you — that's what the playtest is for.

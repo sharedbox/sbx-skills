@@ -7,7 +7,7 @@
  * steps.json is an array of steps, run in order:
  *   { "press": "Enter", "hold": 150 }        key press (hold ms, default 150 — taps shorter than a frame can be missed)
  *   { "down": "d" } / { "up": "d" }          hold a key across other steps
- *   { "click": [640, 360], "button": "left" }  mouse click (viewport CSS pixels in a 1280×720 window, not canvas pixels)
+ *   { "click": [640, 360], "button": "left" }  mouse click (viewport CSS pixels in the window — 1280×720 unless PLAYTEST_SIZE is set — not canvas pixels)
  *   { "move": [800, 300] }                    mouse move (e.g., for aim)
  *   { "wait": 1000 }                          wait ms
  *   { "waitFor": "window.__game?.isBooted", "timeout": 10000 }  poll a JS expression until truthy
@@ -26,6 +26,9 @@ import path from 'node:path';
 
 const fail = (msg) => { console.error(`web_playtest: ${msg}`); process.exit(2); };
 const [, , url, stepsFile, outDir = 'playtest-out'] = process.argv;
+// Window size: PLAYTEST_SIZE=1920x1080 (default 1280x720), e.g. for store screenshots.
+const [W, H] = (process.env.PLAYTEST_SIZE || '1280x720').split('x').map(Number);
+if (!(W > 0 && H > 0)) { console.error('PLAYTEST_SIZE must look like 1920x1080'); process.exit(2); }
 if (!url || !stepsFile) fail('usage: node web_playtest.mjs <url> <steps.json> [out-dir]');
 
 const STEP_TYPES = ['press', 'down', 'up', 'click', 'move', 'wait', 'waitFor', 'shot', 'eval'];
@@ -66,7 +69,7 @@ const chrome = spawn(
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
     '--remote-debugging-port=0',
-    '--window-size=1280,720',
+    `--window-size=${W},${H}`,
     '--no-first-run',
     '--no-default-browser-check',
     `--user-data-dir=${profile}`,
@@ -169,6 +172,7 @@ try {
   await send('Network.enable');
   // Headless pages often have no focus; without this, keyboard events never reach the game.
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   const loaded = once('Page.loadEventFired', 20000);
   await send('Page.navigate', { url });
   if (!(await loaded)) report.errors.push('page load event did not fire within 20 s');
@@ -220,5 +224,5 @@ try {
   }
 }
 if (harnessError) fail(harnessError.message);
-console.log(JSON.stringify(report, null, 2));
-process.exit(report.errors.length ? 1 : 0);
+// Exit only after stdout is flushed: process.exit() right after a large write to a pipe truncates it.
+process.stdout.write(JSON.stringify(report, null, 2) + '\n', () => process.exit(report.errors.length ? 1 : 0));

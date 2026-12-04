@@ -42,7 +42,9 @@ One table covering **everything the player sees or hears**, built from the GDD (
 - every key the code loads (search preload/loaders/resources), **and**
 - every **placeholder drawn by code** (rectangles, circles, `Graphics`/ColorRect/primitive shapes) — these have no key yet; give each one an ID.
 
-Columns: `ID / key` | type | used by (GDD § / scene) | spec (size, frames, anchor/pivot, format, loop, length) | source (`code` / `own` / `artist` / `pack` / `AI`) | status (`placeholder` / `brief` / `in progress` / `final`) | license / credit | AI-generated (yes/no) | file path
+Columns: `ID / key` | type | used by (GDD § / scene) | spec (size, frames, anchor/pivot, format, loop, length) | source (`code` / `own` / `artist` / `pack` / `AI`) | status (`placeholder` / `brief` / `in progress` / `final`) | license / credit | AI-generated (`yes` / `no` / `agent-coded`) | file path
+
+`agent-coded` = produced by code an AI agent wrote (e.g., this skill's generators); whether that needs store disclosure is the developer's call, made in `sbx-game-store`.
 
 This table replaces the GDD §12 asset table as the detailed list; keep §12's table short or link to it (GDD "made/bought/free" ≈ `own`+`code` / `pack`+`artist` / `pack` with free license).
 
