@@ -1,6 +1,6 @@
 ---
 name: sbx-game-polish
-description: Polishes and QA-tests a game whose features are built (docs/GDD.md plus docs/FEATURES.md or docs/PROTOTYPE.md exist) — game feel/juice, audio wiring and mix, making existing menus/options/transitions complete and consistent, the GDD's accessibility items, a performance pass against the GDD's targets, and a structured QA pass that finds, logs, fixes and regression-tests bugs — without changing the game's rules or numbers. This is the stage after sbx-game-feature and sbx-game-assets in the game-building workflow and before release. Use it whenever the user wants to polish, add juice/game feel, make the game feel better, wire up and mix sound, finish accessibility, do a performance pass, QA, a bug bash or a pre-release quality check — e.g. "polish the combat", "add juice", "make it feel better", "QA the game", "do a performance pass", "is it ready for release?" — in any engine. Do NOT use it to build a missing mechanic, system or screen (sbx-game-feature), to rebalance numbers, for build/store/release packaging, or to fix a single bug or stutter the user already pinpointed.
+description: Polishes and QA-tests a game whose features are built (docs/GDD.md plus docs/FEATURES.md or docs/PROTOTYPE.md exist): game feel/juice, wiring and mixing sound, making existing menus/options consistent, the GDD's accessibility items, a performance pass against the GDD's targets, and a QA pass that finds, logs, fixes and regression-tests bugs — without changing rules or numbers. The stage after sbx-game-feature and sbx-game-assets, before release. Use it whenever the user wants to polish, add juice, make the game feel better, wire up and mix sound, finish accessibility, do a performance pass, QA or a bug bash — e.g. "polish the combat", "add juice", "QA the game" — in any engine. Do NOT use it to build a missing mechanic, system or screen (sbx-game-feature), to rebalance, for the go/no-go release gate, builds or uploads (sbx-game-release), or to fix a single pinpointed bug.
 ---
 
 # Game polish and QA
@@ -84,6 +84,6 @@ Log every bug in the table. Fix blockers and majors: **failing test (or scripted
 Tell the developer:
 - What changed per area and how to see it (where, which keys).
 - Performance before/after and vs targets (with the headless caveat).
-- Bugs found / fixed (with regression tests) / open, by severity. Any open blocker or major means not ready to release — say so.
+- Bugs found / fixed (with regression tests) / open, by severity. Any open blocker or major means not ready to release — say so; the full go/no-go gate is `sbx-game-release`'s.
 - What needs a human: feel, audio mix, target devices.
 - Next: a playtest focused on feel; with no open blockers/majors, the release stage.
