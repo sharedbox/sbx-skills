@@ -1,0 +1,65 @@
+# Publica o pacote no npm quando um PR de uma branch release/* é mergeado na master.
+# Autenticação por Trusted Publishing (OIDC): não há token guardado no GitHub.
+# Configuração única no npmjs.com: sbx-skills › Settings › Trusted Publisher › GitHub Actions
+#   Organization/user: sharedbox · Repository: sbx-skills · Workflow filename: publish.yml
+name: Publish to npm
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+  workflow_dispatch: # publicação manual (ex.: se o automático falhar)
+
+permissions:
+  contents: write # criar a tag vX.Y.Z
+  id-token: write # OIDC para o npm (Trusted Publishing + provenance)
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true &&
+       startsWith(github.event.pull_request.head.ref, 'release/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # O commit que o merge gerou na master (o ref refs/pull/N/merge some após o merge).
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing exige npm >= 11.5.1.
+      - run: npm install -g npm@latest
+
+      - name: Versão a publicar
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "sbx-skills@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::sbx-skills@$VERSION já está no npm. Suba a versão em package.json na branch release."
+            exit 1
+          fi
+
+      - name: Verificar o instalador
+        run: |
+          node bin/sbx-skills.js --version
+          node bin/sbx-skills.js list > /dev/null
+          node bin/sbx-skills.js -a all -c all -y -p --dry-run > /dev/null
+          npm pack --dry-run
+
+      - name: Publicar
+        run: npm publish --access public
+
+      - name: Tag da versão
+        run: |
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin "v${{ steps.version.outputs.version }}"
