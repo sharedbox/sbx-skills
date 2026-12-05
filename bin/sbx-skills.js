@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { AGENTS } from './agents.js';
 import { CONTEXTS, resolveCatalog, contextSkills } from './catalog.js';
 import { colors as c, multiselect, select, confirm } from './prompt.js';
+import { banner } from './banner.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS_DIR = path.join(ROOT, 'skills');
@@ -201,7 +202,7 @@ async function main() {
     throw new Error('Sem terminal interativo: informe os agentes com --agents (ex.: --agents claude,codex).');
   }
 
-  console.log(`\n${c.bold('sbx-skills')} ${c.dim('v' + PKG.version)}\n`);
+  console.log(interactive ? `${banner(PKG.version)}\n` : `\n${c.bold('sbx-skills')} ${c.dim('v' + PKG.version)}\n`);
 
   // 1. Agentes
   let chosenAgents = parseList(opts.agents, agentIds, 'Agente');
