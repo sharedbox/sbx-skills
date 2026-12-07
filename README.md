@@ -26,7 +26,7 @@ Publicação: automática pelo GitHub Actions ([publish.yml](.github/workflows/p
 
 ## Workflow de jogos
 
-Comece por `sbx-game`: ele lê os documentos do projeto (`docs/`), diz em que etapa o jogo está e qual o próximo passo — na ordem ou rumo ao que você quiser — e passa para a skill certa. Pergunte "qual o próximo passo?" a qualquer momento.
+Comece por `sbx-game`: ele lê os documentos do projeto (`docs/`), diz em que etapa o jogo está e qual o próximo passo — na ordem ou rumo ao que você quiser — e passa para a skill certa. Pergunte "qual o próximo passo?" a qualquer momento. Para entender o workflow antes de começar, use `sbx-game-help`: ele pergunta seu nível (iniciante, intermediário ou avançado) e explica as etapas no tom certo.
 
 | # | Etapa | Skill |
 |---|---|---|

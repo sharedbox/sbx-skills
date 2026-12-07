@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: beginner-self-declared
+expected_outcome: |
+  The developer already said they are a beginner, so the skill skips the level question and explains the workflow in plain Portuguese, ending with one concrete first action.
