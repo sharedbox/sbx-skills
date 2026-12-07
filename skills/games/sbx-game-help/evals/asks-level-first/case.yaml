@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asks-level-first
+expected_outcome: |
+  With no level known, the skill asks the developer's level (beginner/intermediate/advanced) before or alongside the explanation; with no answer it defaults to intermediate and says so.

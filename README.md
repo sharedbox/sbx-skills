@@ -11,7 +11,7 @@ npx sbx-skills list            # skills e agentes suportados
 npx sbx-skills remove          # desinstala
 ```
 
-Publicação: `npm publish` (o `prepack` preserva o `.gitignore` do template do scaffold, que o npm descartaria). Prefira o registry a `npx github:...`, que no npm 12 exige `--allow-git` e não executa o `prepack`.
+Publicação: automática pelo GitHub Actions ([publish.yml](.github/workflows/publish.yml)) quando um PR de uma branch `release/*` é mergeado na `master` — suba a versão em `package.json` na branch release. O `prepack` preserva o `.gitignore` do template do scaffold, que o npm descartaria. Prefira o registry a `npx github:...`, que no npm 12 exige `--allow-git` e não executa o `prepack`.
 
 | Agente | Projeto | Global |
 |---|---|---|
@@ -23,6 +23,21 @@ Publicação: `npm publish` (o `prepack` preserva o `.gitignore` do template do 
 | Cursor | `.cursor/skills` | `~/.cursor/skills` |
 | OpenCode | `.opencode/skills` | `~/.config/opencode/skills` |
 | Windsurf | `.windsurf/skills` | `~/.codeium/windsurf/skills` |
+
+## Workflow de jogos
+
+Comece por `sbx-game`: ele lê os documentos do projeto (`docs/`), diz em que etapa o jogo está e qual o próximo passo — na ordem ou rumo ao que você quiser — e passa para a skill certa. Pergunte "qual o próximo passo?" a qualquer momento. Para entender o workflow antes de começar, use `sbx-game-help`: ele pergunta seu nível (iniciante, intermediário ou avançado) e explica as etapas no tom certo.
+
+| # | Etapa | Skill |
+|---|---|---|
+| 1 | Conceito e GDD (história opcional antes do GDD) | `sbx-game-concept`, `sbx-game-story` |
+| 2 | Estrutura do projeto na engine | `sbx-game-scaffold` |
+| 3 | Protótipo jogável do MVP + playtest | `sbx-game-prototype` |
+| 4 | Features `[V1]` | `sbx-game-feature` |
+| 5 | Arte e som finais | `sbx-game-assets` |
+| 6 | Polimento e QA | `sbx-game-polish` |
+| 7 | Lançamento e pós-lançamento | `sbx-game-release` |
+| ∥ | Loja e marketing (em paralelo, a partir das features) | `sbx-game-store` |
 
 ## Contextos
 

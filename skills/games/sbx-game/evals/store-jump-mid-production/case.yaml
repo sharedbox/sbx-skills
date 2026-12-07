@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: store-jump-mid-production
+expected_outcome: |
+  The skill diagnoses a project mid-features (prototype done, F02 doing, uncommitted work), allows the jump to the store stage while naming what is missing (real screenshots, lead time) and the half-done feature, and changes no files.
+context:
+  scaffold_script: place-files.sh

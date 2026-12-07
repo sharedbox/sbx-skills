@@ -2,6 +2,12 @@
 # Autenticação por Trusted Publishing (OIDC): não há token guardado no GitHub.
 # Configuração única no npmjs.com: sbx-skills › Settings › Trusted Publisher › GitHub Actions
 #   Organization/user: sharedbox · Repository: sbx-skills · Workflow filename: publish.yml
+#
+# A versão é definida automaticamente:
+#   - se o package.json já traz uma versão maior que a publicada no npm, ela é usada como está;
+#   - senão, a versão publicada é incrementada: patch por padrão, minor/major com o label
+#     "release:minor" / "release:major" no PR (ou o input "bump" na execução manual).
+# Depois de publicar, o package.json atualizado é commitado na master e a tag vX.Y.Z é criada.
 name: Publish to npm
 
 on:
@@ -9,9 +15,15 @@ on:
     types: [closed]
     branches: [master]
   workflow_dispatch: # publicação manual (ex.: se o automático falhar)
+    inputs:
+      bump:
+        description: Incremento da versão (usado quando o package.json não traz uma versão nova)
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
-  contents: write # criar a tag vX.Y.Z
+  contents: write # commitar a versão na master e criar a tag vX.Y.Z
   id-token: write # OIDC para o npm (Trusted Publishing + provenance)
 
 concurrency:
@@ -30,6 +42,7 @@ jobs:
         with:
           # O commit que o merge gerou na master (o ref refs/pull/N/merge some após o merge).
           ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -39,15 +52,36 @@ jobs:
       # Trusted Publishing exige npm >= 11.5.1.
       - run: npm install -g npm@latest
 
-      - name: Versão a publicar
+      - name: Definir a versão
         id: version
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          INPUT_BUMP: ${{ inputs.bump }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if npm view "sbx-skills@$VERSION" version >/dev/null 2>&1; then
-            echo "::error::sbx-skills@$VERSION já está no npm. Suba a versão em package.json na branch release."
-            exit 1
+          PUBLISHED=$(npm view sbx-skills version 2>/dev/null || echo "0.0.0")
+          CURRENT=$(node -p "require('./package.json').version")
+
+          BUMP="${INPUT_BUMP:-patch}"
+          if echo "$PR_LABELS" | grep -q '"release:major"'; then BUMP=major
+          elif echo "$PR_LABELS" | grep -q '"release:minor"'; then BUMP=minor
           fi
+
+          VERSION=$(node -e '
+            const [pub, cur, bump] = process.argv.slice(1);
+            const parse = v => v.split("-")[0].split(".").map(Number);
+            const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+            const p = parse(pub), c = parse(cur);
+            if (cmp(c, p) > 0) { console.log(cur); process.exit(0); }
+            if (bump === "major") console.log(`${p[0] + 1}.0.0`);
+            else if (bump === "minor") console.log(`${p[0]}.${p[1] + 1}.0`);
+            else console.log(`${p[0]}.${p[1]}.${p[2] + 1}`);
+          ' "$PUBLISHED" "$CURRENT" "$BUMP")
+
+          echo "npm: $PUBLISHED · package.json: $CURRENT · incremento: $BUMP → publicar $VERSION"
+          if [ "$VERSION" != "$CURRENT" ]; then
+            npm version "$VERSION" --no-git-tag-version
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Verificar o instalador
         run: |
@@ -59,7 +93,23 @@ jobs:
       - name: Publicar
         run: npm publish
 
-      - name: Tag da versão
+      - name: Commitar a versão e criar a tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          git tag "v${{ steps.version.outputs.version }}"
-          git push origin "v${{ steps.version.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git diff --quiet -- package.json package-lock.json 2>/dev/null; then
+            git add package.json $(git ls-files package-lock.json)
+            git commit -m "chore(release): v$VERSION [skip ci]"
+            # A master pode ter andado desde o merge: rebase antes de enviar.
+            git fetch origin master
+            git rebase origin/master
+            if ! git push origin HEAD:master; then
+              echo "::warning::Não foi possível commitar a versão $VERSION na master (proteção de branch?). Atualize o package.json manualmente."
+            fi
+          fi
+
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
