@@ -1,6 +1,6 @@
 {
   "name": "sbx-skills",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Instalador interativo das skills SBX para Claude Code, Codex, Gemini CLI, Antigravity, Copilot, Cursor, OpenCode e Windsurf.",
   "type": "module",
   "bin": {
