@@ -22,7 +22,7 @@ Ask only about what's missing, in **at most 2–3 rounds** of a few questions ea
 
 - **Round 1 — essence:** genre, player fantasy ("what should the player feel?"), references (games that inspire it and *what* to take from each), platform.
 - **Round 2 — loop and scope:** what the player does every 10 seconds, how they win and lose, session length, desired size of the game.
-- **Round 3 — technical (if still unclear):** engine. The choice belongs to the developer; if they don't know, recommend one with a short justification based on platform and genre (e.g., 2D web → Phaser; 3D web → Three.js/Babylon.js; lightweight 2D/3D desktop → Godot; ambitious 3D or mobile with live services → Unity). These are examples, not rules.
+- **Round 3 — technical (always, for what is still unclear):** tools and platforms (target platforms, engine, language, other tools) and code conventions (style guide, naming, formatting) — both are required in GDD §14.1 and §14.2. Ask briefly and offer the language's standard style as the default; a beginner can just accept it. Engine: The choice belongs to the developer; if they don't know, recommend one with a short justification based on platform and genre (e.g., 2D web → Phaser; 3D web → Three.js/Babylon.js; lightweight 2D/3D desktop → Godot; ambitious 3D or mobile with live services → Unity). These are examples, not rules.
 
 When the developer can't answer something, **propose** a concrete option instead of leaving it blank, and mark it as an assumption. If they say "you decide", decide and move on.
 
@@ -36,6 +36,7 @@ If the story matters to this game (characters, plot, lore, quests, endings), sto
 Read `references/gdd-template.md` and fill it in at `docs/GDD.md` (or wherever the developer asks).
 
 - **Keep the template's section structure** so the next skills find information in the same place. Sections that don't apply (e.g., narrative in an abstract puzzle game, monetization in a learning project) get a single line "Not applicable — reason" instead of being deleted.
+- **Sections marked `[REQUIRED]`** — §14.1 Tools and platforms and §14.2 Code conventions — are never "Not applicable" and never left with `…`: every row gets a decision, either the developer's or a proposed one marked `[ASSUMPTION]`. The scaffold copies them into the project guide and every coding stage follows them.
 - **Tag priority** on mechanics, enemies, levels and assets with `[MVP]`, `[V1]` or `[FUTURE]` — always with brackets, including inside table cells, so downstream skills can grep for them.
 - **Every `[MVP]` mechanic** needs step-by-step rules, a parameter table with starting values, edge cases and testable acceptance criteria. Every `[MVP]` enemy needs its AI state table. Fill in "Units & conventions" (section 1) so numbers mean the same thing to every later stage.
 - **Assumptions** you made without the developer confirming are marked `[ASSUMPTION]` and also listed in section 18 (open questions) so the developer can review them.
@@ -53,4 +54,4 @@ Give the developer:
 - The next stage: set up the project structure in the chosen engine and prototype the MVP core loop.
 
 ## Reviewing an existing GDD
-If a GDD already exists: read it, point out gaps that block programming (MVP mechanic without numbers, undefined lose condition, MVP too large, engine not chosen), propose fixes, apply the approved ones, and bump the version and changelog (section 20).
+If a GDD already exists: read it, point out gaps that block programming (MVP mechanic without numbers, undefined lose condition, MVP too large, engine not chosen, §14.1 Tools and platforms or §14.2 Code conventions missing or incomplete — older GDDs without these subsections get them added), propose fixes, apply the approved ones, and bump the version and changelog (section 20).

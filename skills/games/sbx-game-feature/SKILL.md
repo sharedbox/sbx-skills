@@ -56,6 +56,7 @@ Same discipline as the prototype — it keeps a growing game manageable:
 2. **Logic** in the pure layer; extend existing systems rather than duplicating them. If a system needs reshaping, refactor it first in a separate step with the existing tests green, then add the feature.
 3. **Engine glue**: thin scenes/nodes/components calling the logic.
 4. **Conventions** from `CLAUDE.md`:
+   - **Code conventions** and **Tools and platforms** sections: follow the naming, formatting and module rules (run the formatter if one is set up); a new library, tool or platform is a decision for the developer — ask, then record it in GDD §14.1 and `CLAUDE.md`.
    - **Input**: add the exact GDD Action ID to the input map (and to GDD §6 if missing). Never bind keys directly.
    - **Numbers**: the scaffold only put `[MVP]` parameters in config — add the feature's parameter table there on first use, snake_case keys mirroring the GDD names, `_source` pointing at the GDD section; never literals. Config reload must keep working.
    - **Story flags**: only ones in the STORY §8 table. A new flag goes into the table (Set where / Read where / Persisted?), the logic-layer flag definitions, and the save data if persisted. `speaker` values are character IDs (the `docs/characters/` file names), not display names.
