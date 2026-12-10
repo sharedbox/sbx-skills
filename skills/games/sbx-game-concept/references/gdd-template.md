@@ -315,9 +315,38 @@ Role (shop, quest, dialogue), location.
 
 ## 14. Technical requirements
 
-- **Engine/framework and version:** … **Rationale:** …
-- **Language:** …
-- **Target platforms and minimum specs:** …
+### 14.1 Tools and platforms [REQUIRED]
+
+Never "Not applicable": every game runs somewhere and is built with something. Unknown items get a proposed value marked `[ASSUMPTION]`.
+
+| Item | Decision |
+|---|---|
+| **Target platforms and minimum specs** | e.g., desktop Chrome/Edge/Firefox (last 2 versions); 2018 integrated GPU; 1366×768 |
+| **Engine/framework and version** | … **Rationale:** … (or "custom engine" + what it's built on, e.g., SDL3) |
+| **Language and version** | e.g., TypeScript 5 (strict), C++20, GDScript, C# 12 |
+| **Toolchain / SDK / runtime** | e.g., Node LTS, .NET LTS SDK, MSVC / clang, Godot export templates |
+| **Build system and IDE** | e.g., Vite, MSBuild (`Game.sln`), Godot editor, Unity Editor |
+| **Other tools** | level editor (Tiled, LDtk), asset pipeline, art/audio tools, formatter/linter, test runner |
+| **Version control and CI** | e.g., Git + GitHub, Git LFS for binaries, CI builds per platform |
+
+### 14.2 Code conventions [REQUIRED]
+
+Never "Not applicable": these keep code written across many sessions consistent. If the developer has no preference, use the language's standard style guide and mark it `[ASSUMPTION]`.
+
+| Item | Decision |
+|---|---|
+| **Style guide** | e.g., official GDScript style guide, Microsoft C# conventions, own C++ style |
+| **Naming** | files, types/classes, functions, variables, constants, private members, assets |
+| **Formatting** | indentation, line length, braces; formatter that enforces it (Prettier, clang-format, dotnet format, gdformat) |
+| **Language rules** | e.g., strict mode / static typing, nullable enabled, no exceptions in engine code, no naked `new` |
+| **Module boundaries** | pure logic never imports the engine; engine code stays thin |
+| **Errors and logging** | config/data fail loudly at startup; how runtime errors are logged |
+| **Tests** | location and naming of test files |
+| **Comments and docs** | when to comment, doc-comment style |
+| **Commits** | message style (e.g., Conventional Commits), if any |
+
+### 14.3 Other technical requirements
+
 - **Performance target:** e.g., 60 FPS on a mid-range laptop, load time < 3 s.
 - **Architecture:** scene organization, entities/components, state manager, events.
 - **Folder structure:**

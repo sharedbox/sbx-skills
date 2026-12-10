@@ -44,7 +44,7 @@ For every slice:
 
 1. **Logic first, in the pure layer, with tests.** Turn each acceptance criterion and edge case from the GDD into a unit test where it's about rules or numbers (damage, timers, economy, state transitions, AI state machines). Write the test, then the logic. This is what keeps behavior matching the GDD as the game grows.
 2. **Then the engine glue**: scenes, rendering, physics, collisions — thin, calling into the pure logic.
-3. **Conventions** (from `CLAUDE.md`): input only through Action IDs; every number from config; story flags only from the bible's table; placeholder shapes/colors for art; IDs and names as in the GDD.
+3. **Conventions** (from `CLAUDE.md`): the **Code conventions** section (naming, formatting, language rules, module boundaries — run the formatter if one is set up) and the **Tools and platforms** section (no new tools, libraries or platforms outside it without asking); input only through Action IDs; every number from config; story flags only from the bible's table; placeholder shapes/colors for art; IDs and names as in the GDD.
 4. **Minimal feedback, only for readability**: the player must see when they hit, get hit, gain or lose something (a flash, a number, a sound blip if trivial). Polish ("juice") is a later stage.
 5. **Verify** before moving on (see section 5). The game stays runnable after every slice; don't start the next slice on a broken build.
 6. **Tick the slice** in `docs/PROTOTYPE.md`, noting which acceptance criteria are covered by tests and which need a human to check, and **commit** if the project uses git (one commit per green slice) — a safe rollback point if the next slice goes wrong.

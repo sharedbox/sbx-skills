@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: phaser-from-approved-gdd
 expected_outcome: |
-  A Phaser + TypeScript + Vite project next to docs/ that installs, typechecks, passes tests and builds; input map uses exactly the GDD section 6 Action IDs; balance config mirrors the GDD MVP parameters; screen flow from GDD section 4.2 is navigable; CLAUDE.md documents commands and conventions.
+  The fixed root layout (docs/, game/, tools/, CLAUDE.md, AGENTS.md, AGENT.md) with a Phaser + TypeScript + Vite project inside game/ that installs, typechecks, passes tests and builds; input map uses exactly the GDD section 6 Action IDs; balance config mirrors the GDD MVP parameters; screen flow from GDD section 4.2 is navigable; CLAUDE.md has project context (docs/), tools and platforms, commands, code conventions and game conventions; AGENTS.md and AGENT.md point to CLAUDE.md as mandatory reading.
 context:
   scaffold_script: place-files.sh

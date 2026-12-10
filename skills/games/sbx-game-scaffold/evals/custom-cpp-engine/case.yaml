@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: custom-cpp-engine
+expected_outcome: |
+  The fixed custom C++ engine layout: build/ (debug, development, release, intermediate/{debug,development,release}), game/ (assets, source, third-party, Game.vcxproj), tools/AssetCooker.py, Game.sln, CLAUDE.md, AGENTS.md, AGENT.md next to docs/. Debug/Development/Release configurations write to those build folders; input map uses the GDD section 6 Action IDs; balance config mirrors the GDD MVP parameters; tests run without a window; CLAUDE.md has project context (docs/), tools and platforms, and code conventions; whatever could not be built on this OS is stated.
+context:
+  scaffold_script: place-files.sh
