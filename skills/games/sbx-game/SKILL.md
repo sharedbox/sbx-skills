@@ -32,7 +32,7 @@ Read status lines, headers, checklists and tables, not whole documents (a GDD ca
 
 - **`docs/GDD.md`**: version, date and `Status` (header line); §1 platforms and §15 model (do they match the stores in `docs/STORE.md` or the developer's request? a browser game on Steam needs a desktop wrapper and a GDD change); §17.2 milestones; §18 unchecked open questions (`- [ ]`) and `[ASSUMPTION]` count; `[V1]` items (grep the tag).
 - **`docs/STORY.md`** / `docs/characters/`: Status (`Draft` / `In review` / `Approved`).
-- **Project code**: engine files (`package.json`, `project.godot`, `ProjectSettings/`, etc.) **and** `CLAUDE.md` with build/test commands → scaffold done. Engine files without `CLAUDE.md` → scaffold incomplete (it fills in only what's missing).
+- **Project code**: engine files in `game/` (`package.json`, `project.godot`, `ProjectSettings/`, `Game.sln` at the root for a custom C++/C# engine, etc.; older projects may have them at the root) **and** `CLAUDE.md` with build/test commands → scaffold done. Engine files without `CLAUDE.md` → scaffold incomplete (it fills in only what's missing).
 - **`docs/PROTOTYPE.md`**: slices checked vs unchecked; the riskiest assumption at the top.
 - **`docs/PLAYTEST.md`**: rows in the results table (finding, severity, idea) — the file also grows with "what to try" sections, so its length says nothing. Did someone play? Do the results say the core loop isn't fun? High-severity findings not yet addressed?
 - **`docs/FEATURES.md`**: rows by status (`todo` / `doing` / `done` / `cut`); `[V1]` items in the GDD missing from the table.

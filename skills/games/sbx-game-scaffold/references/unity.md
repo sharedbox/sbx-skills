@@ -2,10 +2,10 @@
 
 Unity projects are best created by the editor or the Unity CLI, not by hand-writing `ProjectSettings/*.asset` files. **If Unity-specific skills are available in this session (e.g., `unity:new-unity-project`, `unity:unity-cli`, `unity:unity-package-management`), use them for project creation and package installs**, then apply the conventions below. Use the current Unity LTS / Unity 6 release the developer has installed (check with the Unity Hub CLI or `unity-cli`).
 
-## Layout (under `Assets/`)
+## Layout (the Unity project is `game/`: `game/Assets/`, `game/Packages/`, `game/ProjectSettings/`)
 
 ```
-Assets/
+game/Assets/
   _Game/
     Data/
       Balance.json                 # GDD §5/§7/§9 [MVP] parameters (or ScriptableObjects, see below)
@@ -32,8 +32,9 @@ Assets/
   - `Game.Tests.EditMode`: references `Game.Core`, `UnityEngine.TestRunner`, `UnityEditor.TestRunner`; `"overrideReferences": true` with `"precompiledReferences": ["nunit.framework.dll"]`; `"includePlatforms": ["Editor"]`; `"defineConstraints": ["UNITY_INCLUDE_TESTS"]`.
 - **Display:** reference resolution from GDD §1 (Canvas Scaler + camera); for pixel art, the Pixel Perfect Camera (see the `unity:2d-pixel-perfect` skill if available). Fixed timestep from the GDD in Project Settings › Time › Fixed Timestep.
 - **Scenes in Build Settings** in the GDD §4.2 order, Boot first.
-- **.gitignore:** GitHub's standard Unity.gitignore (case-insensitive patterns such as `/[Ll]ibrary/`, `/[Tt]emp/`, `/[Oo]bj/`, `/[Bb]uild/`, `/[Bb]uilds/`, `/[Ll]ogs/`, `/[Uu]ser[Ss]ettings/`, plus `*.csproj`, `*.sln`, `.vs/`, `.idea/`). Consider `.gitattributes` with Git LFS for large binaries.
+- **Code conventions (defaults when GDD §14 is silent):** Microsoft C# conventions as Unity uses them — types, methods, properties and public fields `PascalCase`; private fields `_camelCase` with `[SerializeField]` instead of public fields; locals/parameters `camelCase`; one class per file, file named after the class; namespaces `Game.Core` / `Game.Runtime` matching the asmdefs; 4-space indent, braces on new lines (Allman); `Game.Core` never references `UnityEngine`. Formatter: `dotnet format` with the root `.editorconfig` (ships with the .NET SDK).
+- **.gitignore** (root, with patterns anchored under `game/`): GitHub's standard Unity.gitignore (case-insensitive patterns such as `/[Ll]ibrary/`, `/[Tt]emp/`, `/[Oo]bj/`, `/[Bb]uild/`, `/[Bb]uilds/`, `/[Ll]ogs/`, `/[Uu]ser[Ss]ettings/`, plus `*.csproj`, `*.sln`, `.vs/`, `.idea/`). Consider `.gitattributes` with Git LFS for large binaries.
 
 ## Verify
 
-With the Unity CLI/editor available: compile with `Unity -batchmode -projectPath . -quit -logFile -`, then run EditMode tests as a separate command without `-quit` (it exits on its own, and `-quit` can abort the run): `Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile -`. Check the log and `results.xml` for errors. If Unity isn't installed or can't run here, say so, give the commands, and list the steps the developer must do in the editor (e.g., generating the Input Actions C# class).
+With the Unity CLI/editor available (project path `game`): compile with `Unity -batchmode -projectPath game -quit -logFile -`, then run EditMode tests as a separate command without `-quit` (it exits on its own, and `-quit` can abort the run): `Unity -batchmode -projectPath game -runTests -testPlatform EditMode -testResults results.xml -logFile -`. Check the log and `results.xml` for errors. If Unity isn't installed or can't run here, say so, give the commands, and list the steps the developer must do in the editor (e.g., generating the Input Actions C# class).
